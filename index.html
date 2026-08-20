@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cute Robot TTS Tester</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 { color: #333; font-size: 24px; margin-bottom: 5px; }
+        p { color: #666; font-size: 14px; margin-top: 0; margin-bottom: 20px; }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 2px solid #e1e4e8;
+            border-radius: 8px;
+            box-sizing: border-box;
+            resize: none;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        textarea:focus { border-color: #007bff; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #cccccc; cursor: not-allowed; }
+        .status { margin-top: 15px; font-size: 14px; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🤖 Emo Voice Tester</h1>
+    <p>Test the Microsoft Child Voice (en-US-AnaNeural)</p>
+    
+    <textarea id="textInput">Hi there! I am Emo, your cute companion robot. Beep boop!</textarea>
+    <button id="speakBtn" onclick="generateSpeech()">Speak! 🔊</button>
+    
+    <div class="status" id="statusText">Ready</div>
+</div>
+
+<script>
+async function generateSpeech() {
+    const text = document.getElementById('textInput').value.trim();
+    const button = document.getElementById('speakBtn');
+    const status = document.getElementById('statusText');
+    
+    if (!text) return alert("Please type something for the robot to say!");
+    
+    button.disabled = true;
+    status.innerText = "Generating voice...";
+
+    // Public Endpoint & Token
+    const url = "https://bing.com";
+    
+    // Construct the structured SSML markup targeting the exact child voice
+    const ssml = `<speak version='1.0' xmlns='http://w3.org' xml:lang='en-US'><voice name='en-US-AnaNeural'>${text}</voice></speak>`;
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/ssml+xml',
+                'X-Microsoft-OutputFormat': 'audio-16khz-128kbps-mono-mp3'
+            },
+            body: ssml
+        });
+
+        if (!response.ok) throw new Error("Server error");
+
+        // Convert the incoming binary stream payload directly into a browser-playable audio element
+        const blob = await response.blob();
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        
+        status.innerText = "Playing audio...";
+        audio.play();
+        
+        audio.onended = () => {
+            button.disabled = false;
+            status.innerText = "Ready";
+        };
+
+    } catch (error) {
+        console.error(error);
+        alert("Failed to fetch voice. Check your internet connection.");
+        button.disabled = false;
+        status.innerText = "Error occurred";
+    }
+}
+</script>
+
+</body>
+</html>
